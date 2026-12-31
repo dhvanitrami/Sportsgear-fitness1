@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SportGear</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { font-family:'Segoe UI',Arial,sans-serif; background:#101b4d; color:#fff; }
+nav { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; padding:18px 6%; }
+nav b { font-size:28px; font-style:italic; color:#d7ff3f; }
+nav a { color:#fff; margin-left:18px; font-weight:bold; text-decoration:none; }
+header { padding:70px 6% 100px; background:repeating-linear-gradient(165deg,#ff5a36 0 60px,#fff 60px 64px);
+  clip-path:polygon(0 0,100% 0,100% 85%,0 100%); }
+h1 { font-size:48px; font-style:italic; text-shadow:4px 4px 0 #101b4d; }
+section { padding:30px 6%; }
+h2 { font-style:italic; margin-bottom:16px; }
+button, input, select { padding:10px 18px; margin:5px; border:0; border-radius:30px; font-size:16px; }
+button { background:#d7ff3f; color:#101b4d; font-weight:bold; cursor:pointer; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-top:16px; }
+.card { background:#fff; color:#101b4d; border-radius:18px; padding:20px; text-align:center; font-weight:bold; }
+.card span { display:block; font-size:60px; cursor:pointer; }
+.row { padding:8px 0; border-bottom:1px solid #456; }
+footer { text-align:center; padding:20px; background:#ff5a36; }
+</style>
+</head>
+<body>
+<nav><b>SportGear</b>
+  <div><a href="#">Home</a><a href="#products">Products</a><a href="#cart">Cart (<i id="count">0</i>)</a></div>
+</nav>
+<header><h1>Ramva mate taiyar?</h1><p>Sports ane fitness no samaan</p>
+  <a href="#products"><button>Shop Now</button></a></header>
+
+<section id="products">
+  <h2>Products</h2>
+  <div id="cats"></div>
+  <input id="search" placeholder="Search..." oninput="showProducts()">
+  <div class="grid" id="list"></div>
+</section>
+
+<section id="cart">
+  <h2>Cart</h2>
+  <div id="items"></div>
+  <h2 id="total"></h2>
+</section>
+
+<section>
+  <h2>Checkout</h2>
+  <form onsubmit="order(event)">
+    <input id="cname" placeholder="Naam" required>
+    <input placeholder="Mobile (10 digit)" pattern="[0-9]{10}" required>
+    <input placeholder="Address" required>
+    <select><option>Cash on Delivery</option><option>UPI</option></select>
+    <button>Place Order</button>
+  </form>
+  <h2 id="msg"></h2>
+</section>
+<footer>SportGear project (demo website)</footer>
+
+<script>
+// [icon, naam, price, category]
+const products = [
+  ["👟","Running Shoes",1499,"Footwear"], ["⚽","Football Studs",1799,"Footwear"],
+  ["👕","Sports Jersey",599,"Apparel"], ["🩳","Shorts",399,"Apparel"],
+  ["🏋️","Dumbbell Set",999,"Gym"], ["🧘","Yoga Mat",499,"Gym"],
+  ["🏏","Cricket Bat",1299,"Team Sports"], ["🏀","Basketball",799,"Team Sports"]
+];
+let cart = {};  // product number : quantity
+try { cart = JSON.parse(localStorage.getItem("sg")) || {}; } catch (e) {}
+let category = "All";
+const el = id => document.getElementById(id);
+
+// Category buttons
+["All","Footwear","Apparel","Gym","Team Sports"].forEach(c =>
+  el("cats").innerHTML += `<button onclick="category='${c}';showProducts()">${c}</button>`);
+
+// Category ane search pramane products batavo
+function showProducts() {
+  const text = el("search").value.toLowerCase();
+  el("list").innerHTML = products.map((p, i) =>
+    (category == "All" || p[3] == category) && p[1].toLowerCase().includes(text)
+    ? `<div class="card"><span onclick="detail(${i})">${p[0]}</span>${p[1]}<br>₹${p[2]}<br>
+       <button onclick="change(${i},1)">Add to Cart</button></div>` : "").join("");
+}
+function detail(i) {
+  const p = products[i];
+  alert(p[1] + "\nCategory: " + p[3] + "\nPrice: ₹" + p[2]);
+}
+// Quantity vadharo (+1) ke ghatado (-1)
+function change(i, n) {
+  cart[i] = (cart[i] || 0) + n;
+  if (cart[i] <= 0) delete cart[i];
+  showCart();
+}
+function showCart() {
+  let count = 0, total = 0, html = "";
+  for (const i in cart) {
+    const p = products[i], q = cart[i];
+    count += q;
+    total += p[2] * q;
+    html += `<div class="row">${p[0]} ${p[1]} x ${q} = ₹${p[2] * q}
+      <button onclick="change(${i},-1)">-</button><button onclick="change(${i},1)">+</button></div>`;
+  }
+  el("items").innerHTML = html || "Cart khali chhe";
+  el("count").innerText = count;
+  el("total").innerText = "Total: ₹" + total;
+  try { localStorage.setItem("sg", JSON.stringify(cart)); } catch (e) {}
+}
+function order(e) {
+  e.preventDefault();
+  if (Object.keys(cart).length == 0) { el("msg").innerText = "Pehla product add karo!"; return; }
+  el("msg").innerText = "Thank you " + el("cname").value + "! " + el("total").innerText + " no demo order thai gayo.";
+  cart = {};
+  showCart();
+  e.target.reset();
+}
+showProducts();
+showCart();
+</script>
+</body>
+</html>
